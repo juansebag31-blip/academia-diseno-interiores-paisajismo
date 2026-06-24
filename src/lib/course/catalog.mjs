@@ -1,3 +1,39 @@
+import { lessons as fundamentoslDelDisenoLessons } from "./lessons/fundamentos-del-diseno.mjs";
+import { lessons as espacioYDistribucionLessons } from "./lessons/espacio-y-distribucion.mjs";
+import { lessons as morfologiaYComposicionLessons } from "./lessons/morfologia-y-composicion.mjs";
+import { lessons as estilosDecorativosLessons } from "./lessons/estilos-decorativos.mjs";
+import { lessons as colorYTexturasLessons } from "./lessons/color-y-texturas.mjs";
+import { lessons as mobiliarioLessons } from "./lessons/mobiliario.mjs";
+import { lessons as iluminacionLessons } from "./lessons/iluminacion.mjs";
+import { lessons as dibujoYRepresentacionLessons } from "./lessons/dibujo-y-representacion.mjs";
+import { lessons as softwareLessons } from "./lessons/software.mjs";
+import { lessons as paisajismoLessons } from "./lessons/paisajismo.mjs";
+import { lessons as plantasYJardinesLessons } from "./lessons/plantas-y-jardines.mjs";
+import { lessons as materialesLessons } from "./lessons/materiales.mjs";
+import { lessons as sustentabilidadLessons } from "./lessons/sustentabilidad.mjs";
+import { lessons as gestionPersonalLessons } from "./lessons/gestion-personal.mjs";
+import { lessons as proyectoFinalLessons } from "./lessons/proyecto-final.mjs";
+
+// Contenido específico por lección (teoría, caso práctico, actividad, reflexión).
+// Reemplaza a las funciones genéricas que generaban texto repetido entre módulos.
+const lessonContentByModule = {
+  "fundamentos-del-diseno": fundamentoslDelDisenoLessons,
+  "espacio-y-distribucion": espacioYDistribucionLessons,
+  "morfologia-y-composicion": morfologiaYComposicionLessons,
+  "estilos-decorativos": estilosDecorativosLessons,
+  "color-y-texturas": colorYTexturasLessons,
+  mobiliario: mobiliarioLessons,
+  iluminacion: iluminacionLessons,
+  "dibujo-y-representacion": dibujoYRepresentacionLessons,
+  software: softwareLessons,
+  paisajismo: paisajismoLessons,
+  "plantas-y-jardines": plantasYJardinesLessons,
+  materiales: materialesLessons,
+  sustentabilidad: sustentabilidadLessons,
+  "gestion-personal": gestionPersonalLessons,
+  "proyecto-final": proyectoFinalLessons,
+};
+
 const moduleDefinitions = [
   ["fundamentos-del-diseno", "Fundamentos del Diseño", "Principios esenciales para mirar un espacio con criterio profesional.", 5, ["Introduccion al diseno", "Elementos visuales", "Principios de composicion", "Funcion y estetica", "Lectura de espacios"]],
   ["espacio-y-distribucion", "Espacio y Distribución", "Organizacion, circulacion y jerarquia para interiores habitables.", 5, ["Medicion del espacio", "Zonificacion", "Circulaciones", "Escala humana", "Distribucion funcional"]],
@@ -873,6 +909,33 @@ function getProfessionalTheory(title, moduleTitle) {
   ].join("\n\n");
 }
 
+// Devuelve el contenido especifico de una leccion (teoria, caso practico,
+// actividad y reflexion). Si la leccion no tiene contenido propio definido,
+// cae en el contenido generico para no romper la app.
+function getLessonContent(moduleSlug, lessonSlug, title, moduleTitle, moduleIndex) {
+  const moduleLessons = lessonContentByModule[moduleSlug];
+  const specific = moduleLessons?.[lessonSlug];
+
+  if (specific) {
+    return {
+      theory: specific.theory,
+      referenceBrief: specific.referenceBrief,
+      practicalCase: specific.practicalCase,
+      activity: specific.activity,
+      reflectionPrompt: specific.reflectionPrompt,
+    };
+  }
+
+  // Fallback: contenido generico (mismo comportamiento que antes).
+  return {
+    theory: getProfessionalTheory(title, moduleTitle),
+    referenceBrief: getReferenceBrief(title, moduleIndex),
+    practicalCase: `Analiza una foto de tu casa, patio o una referencia guardada. Marca tres decisiones acertadas, una mejora posible y el motivo tecnico de cada observacion.`,
+    activity: `Crea una nota breve con una decision que aplicarias esta semana. Si guardas una imagen en Inspiracion, acompañala con una explicacion: que decision de diseño quieres recordar y donde la usarias.`,
+    reflectionPrompt: "Que aprendiste y donde lo podrias aplicar en un espacio propio?",
+  };
+}
+
 function slugify(value) {
   return value
     .normalize("NFD")
@@ -900,6 +963,7 @@ export const COURSE_MODULES = moduleDefinitions.map((definition, moduleIndex) =>
       const title = lessonTitles[lessonIndex];
       const order = lessonIndex + 1;
       const lessonSlug = slugify(title);
+      const content = getLessonContent(slug, lessonSlug, title, courseModuleTitle, moduleIndex);
 
       return {
         id: `${moduleId}-lesson-${String(order).padStart(2, "0")}`,
@@ -911,17 +975,17 @@ export const COURSE_MODULES = moduleDefinitions.map((definition, moduleIndex) =>
         order,
         objective: `Comprender ${title.toLowerCase()} y aplicarlo en una decision concreta de diseño.`,
         contentPath: `content/course/${String(moduleIndex + 1).padStart(2, "0")}-${slug}/${String(order).padStart(2, "0")}-${lessonSlug}.mdx`,
-        theory: getProfessionalTheory(title, courseModuleTitle),
-        referenceBrief: getReferenceBrief(title, moduleIndex),
+        theory: content.theory,
+        referenceBrief: content.referenceBrief,
         visual: getModuleVisual(slug, courseModuleTitle),
-        practicalCase: `Analiza una foto de tu casa, patio o una referencia guardada. Marca tres decisiones acertadas, una mejora posible y el motivo tecnico de cada observacion.`,
-        activity: `Crea una nota breve con una decision que aplicarias esta semana. Si guardas una imagen en Inspiracion, acompañala con una explicacion: que decision de diseño quieres recordar y donde la usarias.`,
+        practicalCase: content.practicalCase,
+        activity: content.activity,
         quiz: [
           "Que problema resuelve esta decision de diseño?",
           "Como afecta al uso diario del espacio?",
           "Que cambiarias para mejorar el resultado?",
         ],
-        reflectionPrompt: "Que aprendiste y donde lo podrias aplicar en un espacio propio?",
+        reflectionPrompt: content.reflectionPrompt,
       };
     }),
   };
